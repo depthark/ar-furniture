@@ -422,10 +422,14 @@ model-viewer::part(default-ar-button) {
   gap: var(--space-4);
 }
 
-/* ---------- Segmented control -------------------------------------------
-   The iOS segmented control. One selected item, tinted background,
-   full-height 44pt targets.
-   ---------------------------------------------------------------------- */
+/* ---------- Segmented control ---------------------------------------------
+
+   Apple, Segmented controls
+   (https://developer.apple.com/design/human-interface-guidelines/segmented-controls)
+     - "All segments are usually equal in width"
+     - "Keep control types consistent within a single segmented control"
+     - "Use nouns or noun phrases for segment labels"
+   -------------------------------------------------------------------------- */
 .segmented {
   display: flex;
   gap: 2px;
@@ -483,7 +487,14 @@ model-viewer::part(default-ar-button) {
   color: var(--system-blue-text);
 }
 
-/* ---------- Sliders ------------------------------------------------------ */
+/* ---------- Sliders --------------------------------------------------------
+
+   Apple, Sliders
+   (https://developer.apple.com/design/human-interface-guidelines/sliders)
+     - "The portion of track between the minimum value and the thumb fills with color"
+     - "Use familiar slider directions"
+     - "Customize a slider's appearance if it adds value"
+   -------------------------------------------------------------------------- */
 .field {
   display: flex;
   flex-direction: column;
@@ -563,7 +574,14 @@ input[type="range"]:active::-webkit-slider-thumb {
   transform: scale(1.12);
 }
 
-/* ---------- Switches ----------------------------------------------------- */
+/* ---------- Switches -------------------------------------------------------
+
+   Apple, Toggles
+   (https://developer.apple.com/design/human-interface-guidelines/toggles)
+     - "Use the switch toggle style only in a list row"
+     - "Change the default color of a switch only if necessary"
+     - Default iOS switch is 51x31 pt, green when on
+   -------------------------------------------------------------------------- */
 .switchrow {
   display: flex;
   align-items: center;
@@ -625,7 +643,14 @@ input[type="range"]:active::-webkit-slider-thumb {
   transform: translateX(20px);
 }
 
-/* ---------- Buttons ------------------------------------------------------ */
+/* ---------- Buttons --------------------------------------------------------
+
+   Apple, Buttons
+   (https://developer.apple.com/design/human-interface-guidelines/buttons)
+     - 44x44 pt minimum hit target on mobile.
+     - One or two prominent (tinted) buttons per view.
+     - Distinguish tinted / outlined / plain / text-only roles clearly.
+--------------------------------------------------------------------------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -651,10 +676,21 @@ input[type="range"]:active::-webkit-slider-thumb {
   opacity: 0.85;
 }
 
+/*
+ * Disabled buttons stay legible: instead of dropping the whole button to 35 %
+ * (which made the AR button's label and icon look missing), desaturate the
+ * fill and keep full-opacity text. Apple does the same for disabled prominent
+ * buttons - the label remains readable, only the emphasis is removed.
+ */
 .btn:disabled {
-  opacity: 0.35;
+  opacity: 1;
   cursor: default;
   transform: none;
+}
+
+.btn--filled:disabled {
+  background: var(--gray4);
+  color: var(--text-tertiary);
 }
 
 .btn--filled {
@@ -694,9 +730,13 @@ input[type="range"]:active::-webkit-slider-thumb {
   height: 22px;
 }
 
-/* ---------- AR button ----------------------------------------------------
+/* ---------- AR button ------------------------------------------------------
+
    The primary action. Filled, full width, prominent.
-   ---------------------------------------------------------------------- */
+   Apple, Buttons:
+     - "Prominent buttons use a filled background with the tint color"
+     - "Use prominent buttons sparingly - one or two per view"
+   -------------------------------------------------------------------------- */
 .arbar {
   display: flex;
   flex-direction: column;
