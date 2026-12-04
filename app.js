@@ -14,9 +14,10 @@ const fileInput = document.getElementById('fileInput');
 const gridChk = document.getElementById('gridChk');
 
 const SAMPLES = [
-  { id: 'sample1', name: 'Boom Box', src: 'models/BoomBox.glb' },
-  { id: 'sample2', name: 'Antique Camera', src: 'models/AntiqueCamera.glb' },
-  { id: 'sample3', name: 'Horse (statue)', src: 'models/Horse.glb' },
+  { id: 'sample1', name: 'Velvet Sofa', src: 'models/GlamVelvetSofa.glb' },
+  { id: 'sample2', name: 'Damask Chair', src: 'models/ChairDamaskPurplegold.glb' },
+  { id: 'sample3', name: 'Sheen Chair', src: 'models/SheenChair.glb' },
+  { id: 'sample4', name: 'Iridescent Lamp', src: 'models/Lamp.glb' },
 ];
 
 let objectURL = null;
@@ -55,12 +56,14 @@ const dimCache = new Map();
 
 function sizeFromGlb(url) {
   if (dimCache.has(url)) return dimCache.get(url);
-  dimCache.set(url, null);
+  dimCache.set(url, null); // mark in-flight so we do not fetch twice
   fetch(url)
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))))
     .then((buf) => {
+      if (buf.byteLength < 20) return;
       const view = new DataView(buf);
-      if (buf.byteLength < 12 || view.getUint32(0, true) !== 0x46546c67) return; // 'glTF'
+      // glTF binary: 'glTF' magic, version, total length, then the JSON chunk.
+      if (view.getUint32(0, true) !== 0x46546c67) return;
       const jsonLen = view.getUint32(12, true);
       const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
       const min = [Infinity, Infinity, Infinity];
@@ -68,8 +71,10 @@ function sizeFromGlb(url) {
       let found = false;
       for (const mesh of json.meshes ?? []) {
         for (const prim of mesh.primitives ?? []) {
-          const acc = json.accessors?.[prim.attributes?.POSITION];
-          if (!acc?.min || acc.min.length < 3) continue;
+          // POSITION may be an index into accessors or an inline object.
+          const ref = prim.attributes?.POSITION;
+          const acc = typeof ref === 'number' ? json.accessors?.[ref] : ref;
+          if (!acc || !Array.isArray(acc.min) || acc.min.length < 3) continue;
           found = true;
           for (let i = 0; i < 3; i++) {
             if (acc.min[i] < min[i]) min[i] = acc.min[i];
@@ -77,7 +82,9 @@ function sizeFromGlb(url) {
           }
         }
       }
-      if (found) dimCache.set(url, { x: max[0] - min[0], y: max[1] - min[1], z: max[2] - min[2] });
+      if (found) {
+        dimCache.set(url, { x: max[0] - min[0], y: max[1] - min[1], z: max[2] - min[2] });
+      }
     })
     .catch(() => {});
   return null;

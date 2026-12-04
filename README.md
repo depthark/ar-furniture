@@ -1,11 +1,15 @@
 # Aperture Home · AR Furniture Preview
 
-A single-page web app that puts 3D objects into your room through your phone camera,
+A single-page web app that puts 3D furniture into your room through your phone camera,
 so you can judge size and placement before committing to anything.
+
+**Live:** https://depthark.github.io/ar-furniture/
 
 No build step, no framework, no dependencies beyond Google's `model-viewer` from a CDN.
 
-## Run it
+![Preview](preview.png)
+
+## Run it locally
 
 ```bash
 python -m http.server 8000 --bind 127.0.0.1
@@ -17,7 +21,7 @@ A static server is required because ES modules and `.glb` fetches are blocked ov
 ## Use AR
 
 - **Android** — open the URL in Chrome, tap the AR button. WebXR handles hit-testing,
-  so you can walk the phone around and drop the object on the floor.
+  so you can walk the phone around and drop the sofa on the floor at true size.
 - **iPhone / iPad** — AR Quick Look opens the native viewer. It needs a `.usdz` file,
   which only appears if you load one yourself via the file picker (or add `ios-src` to
   the `<model-viewer>` element for a sample).
@@ -30,12 +34,28 @@ requirement is already met. Local development on `127.0.0.1` is treated as a sec
 
 | Control | What it does |
 |---|---|
-| Sample chips | Swap between the bundled models |
+| Sample chips | Swap between the four bundled furniture models |
 | Use your own furniture | Load a local `.glb`, `.gltf` or `.usdz` — stays on your device |
-| Scale | 0.1× to 4× — the main tool for getting real-world size right |
+| Size | 0.1× to 4× — the main tool for getting real-world size right |
 | Rotation | Spin the object on its vertical axis |
 | Grid | Decorative floor grid, helps read orientation |
+| Reset size | Back to 1.00× and 0° |
 | Save screenshot | Exports the current 3D view as PNG |
+
+The readout under the buttons shows the model's real-world footprint in centimetres,
+scaled by whatever the size slider is set to.
+
+## Bundled models
+
+All four are Khronos glTF Sample Assets, modelled at 1 unit = 1 metre so AR placement is
+true to size.
+
+| Model | File | Size (W × H × D) |
+|---|---|---|
+| Glam Velvet Sofa | `GlamVelvetSofa.glb` | 219 × 79 × 102 cm |
+| Damask Chair | `ChairDamaskPurplegold.glb` | 83 × 69 × 57 cm |
+| Sheen Chair | `SheenChair.glb` | 83 × 69 × 57 cm |
+| Iridescent Lamp | `Lamp.glb` | 30 × 48 × 30 cm |
 
 ## Bring your own furniture
 
@@ -53,11 +73,12 @@ or any glb-to-usdz tool) and load it through the file picker.
 
 ```
 index.html    markup, styles, <model-viewer> element
-app.js        AR detection, model switching, transform controls, screenshot
-models/       bundled GLB samples
+app.js        AR detection, model switching, transform controls, dimensions, screenshot
+models/       bundled GLB furniture samples
+preview.png   screenshot of the running app
 ```
 
 ## Credits
 
 - [`<model-viewer>`](https://modelviewer.dev/) — Google, Apache-2.0
-- Sample models — Khronos glTF Sample Assets and the model-viewer shared asset library
+- Sample models — [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets)
