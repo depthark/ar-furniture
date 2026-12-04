@@ -1,0 +1,865 @@
+/* ==========================================================================
+   Aperture Home — AR Furniture Preview
+   Interface follows the Apple Human Interface Guidelines, applied for the web
+   via the apple-design-skill guidance:
+     - Dynamic Type sizes mapped to pt (11pt minimum, 17pt body, 28pt title)
+     - 44x44pt minimum hit targets on every tappable control
+     - 8pt spacing grid
+     - System colour palette with separate light and dark values
+     - Standard materials, not Liquid Glass, for a content-dense utility UI
+     - Semantic colour used only for status and emphasis
+   ========================================================================== */
+
+/* ---------- Design tokens: light ---------------------------------------- */
+:root {
+  /* System background colours */
+  --system-background: #ffffff;
+  --secondary-system-background: #f2f2f7;
+  --tertiary-system-background: #ffffff;
+  --grouped-background: #f2f2f7;
+
+  /* System label colours */
+  --label: #000000;
+  --secondary-label: rgba(60, 60, 67, 0.6);
+  --tertiary-label: rgba(60, 60, 67, 0.3);
+  --separator: rgba(60, 60, 67, 0.29);
+
+  /* System accent. The filled button carries white text, which needs 4.5:1
+     against the fill; #007aff only reaches 4.02:1, so the button uses a
+     darker tint while interactive text keeps the standard system blue. */
+  --system-blue: #007aff;
+  --system-blue-pressed: #0062cc;
+  /* Text and icon tint. #007aff reaches only 3.6:1 on the secondary
+     background and 4.0:1 on white, both under the 4.5:1 floor, so tinted
+     text uses a darker step of the same hue. */
+  --system-blue-text: #0062cc;
+  --system-blue-fill: #0062cc;
+  --system-blue-fill-pressed: #004a9b;
+  --system-green: #34c759;
+  --system-red: #ff3b30;
+  --system-gray: #8e8e93;
+
+  /* Tint at 12% — used for selected segments and soft fills */
+  --tint-soft: rgba(0, 122, 255, 0.12);
+
+  /* Standard materials */
+  --material-thin: rgba(255, 255, 255, 0.5);
+  --material-regular: rgba(242, 242, 247, 0.72);
+  --material-thick: rgba(242, 242, 247, 0.92);
+  --bar-material: rgba(249, 249, 249, 0.94);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+
+  /* 8pt spacing grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Corner radii — continuous curves on Apple platforms, 10px is the
+     standard radius for a card on iOS and the closest web equivalent */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Minimum touch target, 44pt */
+  --tap-target: 44px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", "Segoe UI", Roboto, Inter, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* Dynamic Type scale, mapped from iOS text styles */
+  --text-large-title: 34px; /* 34pt */
+  --text-title1: 28px;      /* 28pt */
+  --text-title2: 22px;      /* 22pt */
+  --text-title3: 20px;      /* 20pt */
+  --text-headline: 17px;    /* 17pt semibold */
+  --text-body: 17px;        /* 17pt */
+  --text-callout: 16px;     /* 16pt */
+  --text-subheadline: 15px; /* 15pt */
+  --text-footnote: 13px;    /* 13pt */
+  --text-caption1: 12px;    /* 12pt */
+  --text-caption2: 11px;    /* 11pt, the HIG floor */
+
+  color-scheme: light dark;
+}
+
+/* ---------- Design tokens: dark ----------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --system-background: #000000;
+    --secondary-system-background: #1c1c1e;
+    --tertiary-system-background: #2c2c2e;
+    --grouped-background: #000000;
+
+    --label: #ffffff;
+    --secondary-label: rgba(235, 235, 245, 0.6);
+    --tertiary-label: rgba(235, 235, 245, 0.3);
+    --separator: rgba(84, 84, 88, 0.65);
+
+    /* The light system blue fails contrast on black; dark mode uses a
+       brighter tint that reaches 4.5:1 against the background. For a filled
+       button carrying white text the reverse applies, so the fill stays a
+       darker tint. */
+    --system-blue: #0a84ff;
+    /* On dark surfaces the brighter system blue already clears 4.5:1. */
+    --system-blue-text: #0a84ff;
+    --system-blue-fill: #0062cc;
+    --system-blue-fill-pressed: #004a9b;
+    --system-blue-pressed: #409cff;
+    --system-green: #30d158;
+    --system-red: #ff453a;
+    --system-gray: #8e8e93;
+
+    --tint-soft: rgba(10, 132, 255, 0.18);
+
+    --material-thin: rgba(30, 30, 32, 0.5);
+    --material-regular: rgba(28, 28, 30, 0.72);
+    --material-thick: rgba(28, 28, 30, 0.92);
+    --bar-material: rgba(20, 20, 22, 0.94);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ---------- Base --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--grouped-background);
+  color: var(--label);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.4;
+  /* Body text is regular weight; the HIG treats semibold as a heading role */
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+/* Focus is a first-class state on Apple platforms, not an afterthought. */
+:focus-visible {
+  outline: 3px solid var(--system-blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+/* ---------- Navigation bar ----------------------------------------------
+   A standard navigation bar: 44pt tall on phones, translucent material,
+   large title collapsing into an inline title on scroll.
+   ---------------------------------------------------------------------- */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-height: var(--tap-target);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  background: var(--bar-material);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.brand__mark {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--label);
+  color: var(--system-background);
+}
+
+.brand__mark svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.brand__text {
+  min-width: 0;
+}
+
+/* Large title: 34pt, bold, tightly tracked. */
+.title {
+  margin: 0;
+  font-size: var(--text-large-title);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Subheadline in secondary label — the caption role beneath a title. */
+.subtitle {
+  margin: 2px 0 0;
+  font-size: var(--text-footnote);
+  color: var(--secondary-label);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Main --------------------------------------------------------- */
+main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* ---------- Stage --------------------------------------------------------
+   The 3D viewport. Given a real, generous height so the model is not
+   squeezed into a thin strip by the surrounding content.
+   ---------------------------------------------------------------------- */
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--secondary-system-background);
+  box-shadow: var(--shadow-sm);
+}
+
+model-viewer {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  display: block;
+  /* Keeps the canvas crisp on high density displays. */
+  --poster-color: transparent;
+  background: transparent;
+  outline: none;
+}
+
+/* The viewer's own AR button is replaced by ours so it can be styled. */
+model-viewer::part(default-ar-button) {
+  display: none;
+}
+
+/* Loading and error overlays sit above the canvas. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  background: var(--material-thick);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+  padding: var(--space-5);
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay--error {
+  background: var(--material-thick);
+}
+
+.overlay__text {
+  margin: 0;
+  font-size: var(--text-subheadline);
+  color: var(--secondary-label);
+  max-width: 30ch;
+}
+
+.overlay__text strong {
+  display: block;
+  font-size: var(--text-headline);
+  font-weight: 600;
+  color: var(--label);
+  margin-bottom: var(--space-1);
+}
+
+/* Activity indicator: the standard iOS spinner, drawn rather than imaged. */
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid var(--separator);
+  border-top-color: var(--system-blue);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2.4s; }
+  .overlay, .btn, .seg__item, .chip { transition: none; }
+}
+
+/* Error glyph */
+.overlay__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--system-red);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- Info strip ---------------------------------------------------
+   Displays the measured physical dimensions of the loaded model.
+   ---------------------------------------------------------------------- */
+.infostrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  background: var(--secondary-system-background);
+  border-radius: var(--radius-md);
+}
+
+.infostrip__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.infostrip__label {
+  font-size: var(--text-caption1);
+  color: var(--secondary-label);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.infostrip__value {
+  font-size: var(--text-subheadline);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* ---------- Cards --------------------------------------------------------
+   Grouped content, the iOS "inset grouped" list idiom.
+   ---------------------------------------------------------------------- */
+.card {
+  background: var(--system-background);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+/* Headline style: 17pt semibold. */
+.card__title {
+  margin: 0;
+  font-size: var(--text-headline);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.card__hint {
+  font-size: var(--text-caption1);
+  color: var(--secondary-label);
+}
+
+.card__body {
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ---------- Segmented control -------------------------------------------
+   The iOS segmented control. One selected item, tinted background,
+   full-height 44pt targets.
+   ---------------------------------------------------------------------- */
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--secondary-system-background);
+  border-radius: var(--radius-sm);
+}
+
+.segmented__item {
+  flex: 1 1 0;
+  min-height: var(--tap-target);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--label);
+  font-family: inherit;
+  font-size: var(--text-footnote);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 150ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.segmented__item:active {
+  transform: scale(0.97);
+}
+
+.segmented__item[aria-checked="true"] {
+  background: var(--system-background);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px var(--separator);
+  font-weight: 600;
+}
+
+.segmented__name {
+  display: block;
+  line-height: 1.2;
+}
+
+.segmented__meta {
+  display: block;
+  font-size: var(--text-caption2);
+  color: var(--secondary-label);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.segmented__item[aria-checked="true"] .segmented__meta {
+  color: var(--system-blue-text);
+}
+
+/* ---------- Sliders ------------------------------------------------------ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Labels sit beside their control rather than wrapping it, so they are not
+   held to the 44pt target rule; the slider and switch underneath carry the
+   touch area. */
+.field__label {
+  font-size: var(--text-subheadline);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: default;
+}
+
+.field__value {
+  font-size: var(--text-subheadline);
+  font-weight: 600;
+  color: var(--secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Range input tuned to the iOS slider: thin track, round 28pt thumb. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: var(--tap-target);
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--separator);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--separator);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -13px;
+  border-radius: 50%;
+  background: var(--system-background);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28), 0 0 0 0.5px var(--separator);
+  transition: transform 120ms ease;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--system-background);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28), 0 0 0 0.5px var(--separator);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+/* ---------- Switches ----------------------------------------------------- */
+.switchrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap-target);
+}
+
+.switchrow__label {
+  font-size: var(--text-body);
+  letter-spacing: -0.01em;
+}
+
+/* The drawn track is the Apple 51x31 switch. The element itself carries a
+   44pt tall hit area via padding, with the track painted as an inner box so
+   the visual size stays correct while the touch target does not. */
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: content-box;
+  width: 51px;
+  height: 31px;
+  padding-block: 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The visible track. */
+.switch::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  border-radius: 999px;
+  background: var(--separator);
+  transition: background 200ms ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16);
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.switch[aria-checked="true"]::before {
+  background: var(--system-green);
+}
+
+.switch[aria-checked="true"]::after {
+  transform: translateX(20px);
+}
+
+/* ---------- Buttons ------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--secondary-system-background);
+  color: var(--system-blue-text);
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 150ms ease, transform 120ms ease, opacity 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+
+.btn--filled {
+  background: var(--system-blue-fill);
+  color: #fff;
+}
+
+.btn--filled:active {
+  background: var(--system-blue-fill-pressed);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+/* Icon-only button in the navigation bar, still a 44pt target. */
+.btn--icon {
+  width: var(--tap-target);
+  height: var(--tap-target);
+  min-height: 0;
+  padding: 0;
+  margin-left: auto;
+  margin-bottom: -6px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--system-blue-text);
+}
+
+.btn--icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- AR button ----------------------------------------------------
+   The primary action. Filled, full width, prominent.
+   ---------------------------------------------------------------------- */
+.arbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.arbar__note {
+  margin: 0;
+  font-size: var(--text-caption1);
+  color: var(--secondary-label);
+  text-align: center;
+  line-height: 1.35;
+}
+
+.btn--ar {
+  min-height: 52px;
+  font-size: var(--text-title3);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.btn--ar svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Status pill -------------------------------------------------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--secondary-system-background);
+  font-size: var(--text-caption1);
+  font-weight: 500;
+  color: var(--secondary-label);
+  white-space: nowrap;
+}
+
+.status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--system-gray);
+  flex: 0 0 auto;
+}
+
+.status[data-state="ready"] .status__dot {
+  background: var(--system-green);
+}
+
+.status[data-state="ar"] .status__dot {
+  background: var(--system-blue);
+}
+
+.status[data-state="error"] .status__dot {
+  background: var(--system-red);
+}
+
+/* ---------- Footer ------------------------------------------------------- */
+.footnote {
+  padding: var(--space-2) var(--space-4) var(--space-6);
+  font-size: var(--text-caption1);
+  color: var(--tertiary-label);
+  text-align: center;
+  line-height: 1.45;
+  max-width: 60ch;
+  margin: 0 auto;
+}
+
+.footnote a {
+  color: var(--secondary-label);
+  text-decoration: none;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+/* ---------- Visually hidden, for screen readers ------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Toast --------------------------------------------------------
+   Brief transient confirmation, standard iOS bottom banner.
+   ---------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(12px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(100vw - var(--space-8));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--material-thick);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-footnote);
+  font-weight: 500;
+  color: var(--label);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
+  z-index: 100;
+}
+
+.toast[data-show="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: var(--system-green);
+}
+
+/* ---------- Responsive --------------------------------------------------- */
+@media (min-width: 700px) {
+  main {
+    padding: var(--space-6);
+    gap: var(--space-5);
+  }
+
+  .stage {
+    min-height: 420px;
+  }
+
+  model-viewer {
+    min-height: 420px;
+  }
+
+  .title {
+    font-size: var(--text-title1);
+  }
+}
+
+@media (max-width: 380px) {
+  .segmented {
+    flex-direction: column;
+  }
+
+  .segmented__item {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+}
+
+/* ---------- Print -------------------------------------------------------- */
+@media print {
+  .navbar, .controls, .arbar, .footnote, .toast { display: none; }
+}

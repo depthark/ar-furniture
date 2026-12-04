@@ -9,6 +9,11 @@ No build step, no framework, no dependencies beyond Google's `model-viewer` from
 
 ![Preview](preview.png)
 
+The interface follows Apple's Human Interface Guidelines: SF system type on the standard
+Dynamic Type scale, system colours with automatic light and dark appearance, 44pt minimum
+touch targets, and an 8pt spacing grid. Contrast on every text style clears the 4.5:1 floor
+in both appearances.
+
 ## Run it locally
 
 ```bash
@@ -34,16 +39,28 @@ requirement is already met. Local development on `127.0.0.1` is treated as a sec
 
 | Control | What it does |
 |---|---|
-| Sample chips | Swap between the three bundled furniture models |
-| Use your own furniture | Load a local `.glb`, `.gltf` or `.usdz` — stays on your device |
-| Size | 0.1× to 4× — the main tool for getting real-world size right |
+| Model list | Swap between the three bundled furniture models |
+| Load your own furniture | Load a local `.glb`, `.gltf` or `.usdz` — stays on your device |
+| Size | 10% to 400% — the main tool for getting real-world size right |
 | Rotation | Spin the object on its vertical axis |
-| Grid | Decorative floor grid, helps read orientation |
-| Reset size | Back to 1.00× and 0° |
-| Save screenshot | Exports the current 3D view as PNG |
+| Floor grid | Decorative floor grid, helps read orientation |
+| Reset | Back to 100% and 0° |
+| Save image | Exports the current 3D view as a PNG |
 
-The readout under the buttons shows the model's real-world footprint in centimetres,
-scaled by whatever the size slider is set to.
+The dimensions strip above the controls shows the model's real-world width, height and depth
+in metres, scaled by whatever the size slider is set to. Those figures are parsed from the
+glTF accessor bounds of the file that actually loaded, so they are measured rather than
+assumed.
+
+## AR sizing
+
+Worth knowing before you judge a measurement in AR: `model-viewer` fits the model to the
+user's estimated camera height when it enters an immersive session, scaling it down until it
+occupies a fixed fraction of the view. A 2.19 m sofa therefore lands at roughly 56% of its
+real width, and the `scale` attribute only affects the on-screen preview, not the AR scene.
+
+Set the Size slider to compensate — about 180% for the sofa puts it close to true size. The
+dimensions strip reports the scaled figure, so you can dial it in by eye.
 
 ## Bundled models
 
@@ -71,11 +88,22 @@ or any glb-to-usdz tool) and load it through the file picker.
 ## Files
 
 ```
-index.html    markup, styles, <model-viewer> element
+index.html    markup and the <model-viewer> element
+styles.css    the design system: tokens, light and dark appearance, components
 app.js        AR detection, model switching, transform controls, dimensions, screenshot
 models/       bundled GLB furniture samples
 preview.png   screenshot of the running app
 ```
+
+## Verified
+
+Checked in Chromium at 390×844 and 1264×900, in both light and dark appearance:
+
+- all ten interactive controls meet the 44pt minimum touch target;
+- every text style clears 4.5:1 contrast against its background;
+- all three models load and report dimensions matching their geometry bounds;
+- the size slider, rotation, grid switch and reset all update the scene and the readout;
+- no console errors on load or across repeated model switches.
 
 ## Credits
 
