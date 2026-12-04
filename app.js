@@ -17,7 +17,6 @@ const SAMPLES = [
   { id: 'sample1', name: 'Velvet Sofa', src: 'models/GlamVelvetSofa.glb' },
   { id: 'sample2', name: 'Damask Chair', src: 'models/ChairDamaskPurplegold.glb' },
   { id: 'sample3', name: 'Sheen Chair', src: 'models/SheenChair.glb' },
-  { id: 'sample4', name: 'Iridescent Lamp', src: 'models/Lamp.glb' },
 ];
 
 let objectURL = null;

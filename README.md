@@ -34,7 +34,7 @@ requirement is already met. Local development on `127.0.0.1` is treated as a sec
 
 | Control | What it does |
 |---|---|
-| Sample chips | Swap between the four bundled furniture models |
+| Sample chips | Swap between the three bundled furniture models |
 | Use your own furniture | Load a local `.glb`, `.gltf` or `.usdz` — stays on your device |
 | Size | 0.1× to 4× — the main tool for getting real-world size right |
 | Rotation | Spin the object on its vertical axis |
@@ -47,15 +47,14 @@ scaled by whatever the size slider is set to.
 
 ## Bundled models
 
-All four are Khronos glTF Sample Assets, modelled at 1 unit = 1 metre so AR placement is
-true to size.
+All three are Khronos glTF Sample Assets, modelled at 1 unit = 1 metre so AR placement is
+true to size. The files below are byte-identical to the upstream `glTF-Binary` releases.
 
-| Model | File | Size (W × H × D) |
-|---|---|---|
-| Glam Velvet Sofa | `GlamVelvetSofa.glb` | 219 × 79 × 102 cm |
-| Damask Chair | `ChairDamaskPurplegold.glb` | 83 × 69 × 57 cm |
-| Sheen Chair | `SheenChair.glb` | 83 × 69 × 57 cm |
-| Iridescent Lamp | `Lamp.glb` | 30 × 48 × 30 cm |
+| Model | File | Size (W × H × D) | Source |
+|---|---|---|---|
+| Glam Velvet Sofa | `GlamVelvetSofa.glb` | 219 × 79 × 102 cm | [GlamVelvetSofa](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa) |
+| Sheen Chair | `SheenChair.glb` | 83 × 69 × 57 cm | [SheenChair](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair) |
+| Damask Chair | `ChairDamaskPurplegold.glb` | 83 × 69 × 57 cm | [ChairDamaskPurplegold](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold) |
 
 ## Bring your own furniture
 
